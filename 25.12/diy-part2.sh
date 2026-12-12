@@ -87,98 +87,96 @@ else
   fi
 fi
 
-# =========================================================
-# 4. 内核配置追加（OpenWrt 25.x / kernel 6.12+）
-# =========================================================
-for conf in target/linux/mediatek/filogic/config-*; do
-cat >> $conf << 'EOF'
-
-# =========================================================
-# Cgroup BPF（daed 必需，SOCK_CGROUP_DATA 已被自动选中）
-# =========================================================
-CONFIG_CGROUP_BPF=y
-
-# =========================================================
-# eBPF 增强（BPF/BPF_SYSCALL/BPF_JIT 已是 25.x 默认值）
-# =========================================================
-CONFIG_BPF_JIT_ALWAYS_ON=y
-
-# =========================================================
-# eBPF 网络调度（NET_SCHED 已是默认值）
-# =========================================================
-CONFIG_NET_CLS_ACT=y
-CONFIG_NET_ACT_BPF=m
-CONFIG_NET_CLS_BPF=m
-
-# =========================================================
-# XDP / 高速数据路径
-# =========================================================
-CONFIG_XDP_SOCKETS=y
-CONFIG_BPF_STREAM_PARSER=y
-
-# =========================================================
-# 诊断接口（INET_DIAG 已是默认值）
-# =========================================================
-CONFIG_INET_TCP_DIAG=y
-
-# =========================================================
-# Conntrack 增强（EVENTS/CT_NETLINK 已是默认值）
-# =========================================================
-CONFIG_NF_CONNTRACK_TIMESTAMP=y
-CONFIG_NF_CONNTRACK_LABELS=y
-
-EOF
-done
-
-echo "✅ 内核配置已追加（25.x 精简版）"
-
-# =========================================================
-# 5. 网络参数优化（sysctl）
-# =========================================================
-mkdir -p files/etc/sysctl.d/
-
-cat > files/etc/sysctl.d/99-proxy-optimize.conf << 'SYSCTL'
-# ---------------------------------------------------------
-# Conntrack（daed/代理高并发必需）
-# ---------------------------------------------------------
-net.netfilter.nf_conntrack_max=32768
-net.netfilter.nf_conntrack_tcp_timeout_established=3600
-net.netfilter.nf_conntrack_udp_timeout=60
-net.netfilter.nf_conntrack_udp_timeout_stream=120
-
-# ---------------------------------------------------------
-# TCP 优化
-# ---------------------------------------------------------
-net.core.netdev_max_backlog=2048
-net.core.somaxconn=2048
-net.ipv4.tcp_max_syn_backlog=2048
-net.ipv4.tcp_fastopen=3
-net.ipv4.tcp_slow_start_after_idle=0
-net.ipv4.tcp_tw_reuse=1
-net.ipv4.tcp_fin_timeout=30
-net.ipv4.tcp_keepalive_time=600
-net.ipv4.tcp_keepalive_intvl=15
-net.ipv4.tcp_keepalive_probes=5
-net.ipv4.tcp_max_tw_buckets=8192
-
-# ---------------------------------------------------------
-# 缓冲区（适配 256MB 路由器）
-# ---------------------------------------------------------
-net.core.rmem_max=4194304
-net.core.wmem_max=4194304
-net.ipv4.tcp_rmem=4096 131072 4194304
-net.ipv4.tcp_wmem=4096 65536 4194304
-net.ipv4.udp_mem=8192 12288 16384
-
-# ---------------------------------------------------------
-# 本地端口范围
-# ---------------------------------------------------------
-net.ipv4.ip_local_port_range=1024 65535
+mkdir -p files/etc/sysctl.d
+cat > files/etc/sysctl.d/99-mt7986a-optimize.conf << 'SYSCTL'
+# --- 1. 队列与拥塞控制 (低延迟核心) ---
+# 使用 fq_codel 队列，这是目前降低延迟的神器
+net.core.default_qdisc = fq_codel
+# 使用 BBR 拥塞控制算法，利用 2.5G 高带宽
+net.ipv4.tcp_congestion_control = bbr
+# --- 2. TCP 行为优化 ---
+# 优先考虑低延迟
+net.ipv4.tcp_low_latency = 1
+# 关闭自动软木塞，减少小包发送延迟 (保持关闭以保证游戏响应)
+net.ipv4.tcp_autocorking = 0
+# 加快连接回收
+net.ipv4.tcp_fin_timeout = 15
+net.ipv4.tcp_tw_reuse = 1
+net.ipv4.tcp_slow_start_after_idle = 0
+# 开启 TCP Fast Open
+net.ipv4.tcp_fastopen = 3
+# 更好的 MTU 处理 (避免PPPoE环境下的MTU黑洞)
+net.ipv4.tcp_mtu_probing = 1
+# 防止 TCP 队列延迟过大 (适配 2.5G 高吞吐)
+net.ipv4.tcp_limit_output_bytes = 1048576
+# --- 3. 内存缓冲区调整 (适配 2GB RAM + 2.5G 网络) ---
+# 将上限提升至 16MB，确保高带宽下载不卡顿，同时 fq_codel 会负责抑制延迟
+net.core.rmem_max = 16777216
+net.core.wmem_max = 16777216
+# 调整默认值，适中即可
+net.core.rmem_default = 262144
+net.core.wmem_default = 262144
+# TCP 缓冲区：最小值 -> 默认值 -> 最大值
+net.ipv4.tcp_rmem = 4096 87380 16777216
+net.ipv4.tcp_wmem = 4096 65536 16777216
+# TCP 内存压力控制 (单位：页)
+# 适配 2GB 内存，给予 TCP 充足的内存空间
+net.ipv4.tcp_mem = 32768 65536 131072
+# --- 4. 监听与连接队列 ---
+net.core.somaxconn = 1024
+net.ipv4.tcp_max_syn_backlog = 1024
+# --- 5. UDP 精细化分配 (游戏/语音保命优化) ---
+# 普通UDP（视频流/DNS）：30秒释放，腾出槽位，防止 conntrack 表满
+net.netfilter.nf_conntrack_udp_timeout = 30
+# 游戏UDP流（王者/语音）：必须180秒！防止局内掉线重连
+net.netfilter.nf_conntrack_udp_timeout_stream = 180
+# 连接追踪表上限 (大内存路由器建议调大，避免表满丢包)
+net.netfilter.nf_conntrack_max = 262144
+# --- 6. IPv6 专项优化 ---
+# 邻居表大小优化 (防止 2.5G 高负载下表满卡顿)
+net.ipv6.neigh.default.gc_thresh1 = 1024
+net.ipv6.neigh.default.gc_thresh2 = 2048
+net.ipv6.neigh.default.gc_thresh3 = 4096
+# 限制单接口 IPv6 地址数量，节省 CPU
+net.ipv6.conf.all.max_addresses = 2
+# for IPTV
+net.ipv4.conf.all.force_igmp_version=2
+net.ipv4.conf.eth1.51.force_igmp_version=2
 SYSCTL
 
-echo "✅ 网络优化参数已写入"
+# allow un-trusted APK installation, if un-sure, delete it
+#mkdir -p files/etc/apk/
+#echo "allow-untrusted" > files/etc/apk/config
 
 # 修改默认 IP (192.168.30.1)
-sed -i 's/192.168.1.1/192.168.30.1/g' package/base-files/files/bin/config_generate
+sed -i 's/192.168.1.1/192.168.2.1/g' package/base-files/files/bin/config_generate
+sed -i 's/ImmortalWrt/ZtbWrt/g' package/base-files/files/bin/config_generate
+#sed -i 's/hostname='.*'/hostname='JWRT'/g' package/base-files/files/bin/config_generate
+
+#CFG_FILE="./package/base-files/files/bin/config_generate"
+#修改默认IP地址
+#sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" $CFG_FILE
+#修改默认主机名
+#sed -i "s/hostname='.*'/hostname='$WRT_NAME'/g" $CFG_FILE
+# change APP Version
+# sed -i 's/0.47.075/0.47.088/g' package/feeds/luci/luci-app-openclash/Makefile
+
+# 追加gecoosac开关
+#sed -i 's|# CONFIG_PACKAGE_luci-app-gecoosac is not set|CONFIG_PACKAGE_luci-app-gecoosac=y|' .config
+
+# Remove LuCI menus: System > Plugins, Network > Diagnostics
+python3 - <<'PY' || exit 1
+import json
+menus = {
+    'feeds/luci/modules/luci-mod-network/root/usr/share/luci/menu.d/luci-mod-network.json': 'admin/network/diagnostics',
+}
+for path, node in menus.items():
+    with open(path) as f:
+        data = json.load(f)
+    data.pop(node)
+    with open(path, 'w') as f:
+        json.dump(data, f, indent='\t')
+PY
+rm -f feeds/luci/modules/luci-mod-network/htdocs/luci-static/resources/view/network/diagnostics.js
 
 echo "✅ SSH2 配置完成。"
