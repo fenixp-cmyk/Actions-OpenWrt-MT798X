@@ -368,6 +368,7 @@ jobs:
       run: |
         cd openwrt
         make defconfig
+        make -j8 package/feeds/packages/golang/host/download V=s || true
         make download -j8 || make download -j1 V=s
         find dl -size -1024c -exec ls -l {} \;
         find dl -size -1024c -exec rm -f {} \;
@@ -383,15 +384,28 @@ jobs:
         echo "开始编译... ($(nproc) 线程)"
         df -hT /
 
-        if make -j"$(nproc)"; then
-          echo "多线程编译成功"
-        elif make -j1; then
-          echo "单线程编译成功"
-        elif make -j1 V=s; then
-          echo "单线程详细日志编译成功"
-        else
-          echo "编译失败"
-          exit 1
+        run_make() {
+          if make -j"$(nproc)"; then
+            echo "多线程编译成功"
+            return 0
+          elif make -j1; then
+            echo "单线程编译成功"
+            return 0
+          elif make -j1 V=s; then
+            echo "单线程详细日志编译成功"
+            return 0
+          else
+            return 1
+          fi
+        }
+
+        if ! run_make; then
+          echo "⚠️ 首次编译失败，清理疑似损坏的 dl 缓存后重试一次..."
+          find dl -size -1M \( -name "*.tar.*" -o -name "*.zip" \) 2>/dev/null | xargs -r rm -f
+          run_make || {
+            echo "编译失败"
+            exit 1
+          }
         fi
 
         echo "========================================"
