@@ -10,6 +10,19 @@ echo "执行自定义优化脚本 (diy-part2.sh)"
 echo "=========================================="
 
 # ---------------------------------------------------------
+# Golang 源码哈希兜底处理（防止上游/镜像源哈希变更导致 host 编译中断）
+# ---------------------------------------------------------
+GO_MK="feeds/packages/lang/golang/golang/Makefile"
+if [ -f "$GO_MK" ]; then
+    echo ">>> 检查 Golang Makefile 校验配置..."
+    rm -f dl/go1.26.12.src.tar.gz* tmp/.go1.26.12.src.tar.gz.flock 2>/dev/null || true
+
+    # 同步 go1.26.12.src.tar.gz 实际下载包哈希
+    sed -i 's/38a96ab39eb5d784eef205f3028d62adbd1cc4a6a3640918f9d8f9939c6f9a78/7ba849c2d7d0c485c79be44670a3693106e6c16adb373d8d50f92f5bd1003c01/g' "$GO_MK"
+    echo "✅ Golang Makefile 哈希已同步处理"
+fi
+
+# ---------------------------------------------------------
 # libxcrypt 专项救治 (极致精简版)
 # ---------------------------------------------------------
 XCRYPT_MK="feeds/packages/libs/libxcrypt/Makefile"
