@@ -2,9 +2,9 @@ name: 25.12-clx-s20l-Open-Source
 
 env:
   DEVICE_NAME: 25.12-clx-s20l
-  REPO_URL: https://github.com/chasey-dev/immortalwrt-mt798x-rebase
+  REPO_URL: https://github.com/VIKINGYFY/immortalwrt
 #  REPO_URL: https://github.com/jameslau-tech/immortalwrt-mt798x-rebase
-  REPO_BRANCH: 25.12
+  REPO_BRANCH: owrt
   FEEDS_CONF: feeds.conf.default
   CONFIG_FILE: 25.12/25.12-clx-s20l-Open-Source.config
   #CONFIG_FILE: 25.12/s20pc.config
