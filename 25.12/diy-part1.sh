@@ -16,51 +16,41 @@ mkdir -p package/custom
 # Passwall
 # rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2socks,hysteria,ipt2socks,microsocks,naiveproxy,shadowsocks-libev,shadowsocks-rust,shadowsocksr-libev,simple-obfs,tcping,trojan-plus,tuic-client,v2ray-plugin,xray-plugin,geoview,shadow-tls}
 # git clone --depth=1 https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git package/custom/passwall-packages
-rm -rf feeds/luci/applications/luci-app-passwall
-git clone --depth=1 https://github.com/Openwrt-Passwall/openwrt-passwall.git package/custom/passwall
-git clone --depth=1 https://github.com/Openwrt-Passwall/openwrt-passwall2.git package/custom/passwall2
+# rm -rf feeds/luci/applications/luci-app-passwall
+# git clone --depth=1 https://github.com/Openwrt-Passwall/openwrt-passwall.git package/custom/passwall
+# git clone --depth=1 https://github.com/Openwrt-Passwall/openwrt-passwall2.git package/custom/passwall2
 
 # OpenClash
 rm -rf feeds/luci/applications/luci-app-openclash
 git clone --depth=1 -b master https://github.com/vernesong/OpenClash.git package/custom/openclash
 
 # Nikki / Momo
-git clone --depth=1 https://github.com/nikkinikki-org/OpenWrt-nikki.git package/custom/nikki
+# git clone --depth=1 https://github.com/nikkinikki-org/OpenWrt-nikki.git package/custom/nikki
 
-git clone --depth=1 https://github.com/CHKayanami/OpenWrt-nikki-rs.git package/custom/nikki-rs
+# git clone --depth=1 https://github.com/CHKayanami/OpenWrt-nikki-rs.git package/custom/nikki-rs
 
 # git clone --depth=1 https://github.com/user-7392/nikki-concord.git package/custom/nikki-concord
-git clone --depth=1 -b smart-lgbm https://github.com/user-7392/nikki-concord.git package/custom/nikki-concord
+# git clone --depth=1 -b smart-lgbm https://github.com/user-7392/nikki-concord.git package/custom/nikki-concord
 
-git clone --depth=1 https://github.com/nikkinikki-org/OpenWrt-momo.git package/custom/momo
-
-# Dae
-rm -rf feeds/packages/net/dae
-rm -rf feeds/packages/net/daed
-rm -rf feeds/luci/applications/luci-app-dae
-rm -rf feeds/luci/applications/luci-app-daed
-git clone --depth=1 -b master https://github.com/QiuSimons/luci-app-daeuniverse.git package/custom/daeuniverse
-# git clone --depth=1 https://github.com/kenzok8/openwrt-daede.git package/custom/daede
-
-# git clone --depth=1 https://github.com/kenzok8/openwrt-honk.git package/custom/daed-honk
+# git clone --depth=1 https://github.com/nikkinikki-org/OpenWrt-momo.git package/custom/momo
 
 # SSR+
 # git clone --depth=1 https://github.com/fw876/helloworld.git package/custom/ssrp
 
 # 功能插件
 git clone --depth=1 https://github.com/Zerogiven-OpenWRT-Packages/luci-app-podman.git package/custom/podman
-git clone --depth=1 https://github.com/sirpdboy/luci-app-poweroffdevice.git package/custom/poweroffdevice
-git clone --depth=1 https://github.com/isalikai/luci-app-owq-wol.git package/custom/owq-wol
-git clone --depth=1 https://github.com/gdy666/luci-app-lucky.git package/custom/lucky
+# git clone --depth=1 https://github.com/sirpdboy/luci-app-poweroffdevice.git package/custom/poweroffdevice
+# git clone --depth=1 https://github.com/isalikai/luci-app-owq-wol.git package/custom/owq-wol
+# git clone --depth=1 https://github.com/gdy666/luci-app-lucky.git package/custom/lucky
 git clone --depth=1 https://github.com/sbwml/luci-app-openlist2.git package/custom/openlist2
 
 git clone --depth=1 https://github.com/stackia/rtp2httpd.git package/custom/rtp2httpd
 
-git clone --depth=1 https://github.com/sirpdboy/luci-app-watchdog.git package/custom/watchdog
-git clone --depth=1 https://github.com/sirpdboy/luci-app-taskplan.git package/custom/taskplan
-git clone --depth=1 https://github.com/iv7777/luci-app-authshield.git package/custom/authshield
-git clone --depth=1 https://github.com/destan19/OpenAppFilter.git package/custom/OpenAppFilter
-git clone --depth=1 https://github.com/janvanstiphout/luci-app-accesscontrol.git package/custom/accesscontrol
+# git clone --depth=1 https://github.com/sirpdboy/luci-app-watchdog.git package/custom/watchdog
+# git clone --depth=1 https://github.com/sirpdboy/luci-app-taskplan.git package/custom/taskplan
+# git clone --depth=1 https://github.com/iv7777/luci-app-authshield.git package/custom/authshield
+# git clone --depth=1 https://github.com/destan19/OpenAppFilter.git package/custom/OpenAppFilter
+# git clone --depth=1 https://github.com/janvanstiphout/luci-app-accesscontrol.git package/custom/accesscontrol
 
 # 升级替换 mosdns
 # drop mosdns and v2ray-geodata packages that come with the source
@@ -106,5 +96,5 @@ git clone --depth=1 -b openwrt-25.12 https://github.com/sbwml/luci-theme-argon.g
 git clone --depth=1 https://github.com/eamonxg/luci-theme-aurora.git package/custom/luci-theme-aurora
 git clone --depth=1 https://github.com/eamonxg/luci-app-aurora-config.git package/custom/luci-app-aurora-config
 
-git clone --depth=1 https://github.com/sirpdboy/luci-theme-kucat.git package/custom/luci-theme-kucat
-git clone --depth=1 https://github.com/sirpdboy/luci-app-kucat-config.git package/custom/luci-app-kucat-config
+# git clone --depth=1 https://github.com/sirpdboy/luci-theme-kucat.git package/custom/luci-theme-kucat
+# git clone --depth=1 https://github.com/sirpdboy/luci-app-kucat-config.git package/custom/luci-app-kucat-config
